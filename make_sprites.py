@@ -4,11 +4,11 @@ from PIL import Image
 W, H = 40, 30
 
 CATS = {
- "snow": dict(  # white long-hair, grey tabby patch on head/back, peach forehead, green eyes
+ "eva": dict(  # white long-hair, grey tabby patch on head/back, peach forehead, green eyes
     base=(250,249,246), shade=(226,224,222), patch=(168,166,170), stripe=(104,102,110),
     orange=(232,196,160), eye=(176,168,96), nose=(236,160,170), outline=(70,66,72),
     ear_in=(240,180,188), mask=None, points=None, flat=False, sleepy=False),
- "mocha": dict(  # lynx-point Himalayan: cream body, smoky grey sides, grey face mask/ears/legs, blue eyes
+ "enel": dict(  # lynx-point Himalayan: cream body, smoky grey sides, grey face mask/ears/legs, blue eyes
     base=(232,224,212), shade=(198,190,184), patch=(166,158,156), stripe=None,
     orange=(246,242,234), eye=(118,152,206), nose=(110,92,92), outline=(58,52,52),
     ear_in=(150,132,128), mask=(164,154,154), points=(124,112,108), flat=True, sleepy=True),
@@ -66,7 +66,7 @@ def render(cat, P):
     def col(x,y,tag):
         n = h(x,y)
         dx,dy=x+.5-hx,y+.5-hy
-        if cat=="snow":
+        if cat=="eva":
             if tag=="ear":
                 inner = abs(abs(dx)-3.6)<1.1 and dy>-eh+2.5
                 if inner: return c["ear_in"]
@@ -88,7 +88,7 @@ def render(cat, P):
             if tag=="tail": return c["stripe"] if (x+y)%4==0 else c["patch"]
             if tag=="legfar": return c["shade"]
             return c["base"]
-        # mocha
+        # enel
         if tag=="ear": return c["ear_in"] if (abs(abs(dx)-3.6)<0.8 and dy>-eh+2) else c["points"]
         if tag in ("head","ruff"):
             if c["mask"] and (dx*dx/9+(dy-1.4)**2/5<1) and h(x,y,5)%5: return c["mask"]   # darker face

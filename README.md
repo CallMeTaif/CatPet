@@ -2,12 +2,12 @@
 
 Two little pixel-art cats that live on the bottom of your Mac's screen, drawn after my two real cats:
 
-- **Snow**: fluffy white long-hair with a grey tabby patch on the head and back, peach patches and hazel eyes
-- **Mocha**: extra-fluffy lynx-point Himalayan with a cream coat, smoky grey sides, a grey face, ears and legs, and blue eyes
+- **Eva**: fluffy white long-hair with a grey tabby patch on the head and back, peach patches and hazel eyes
+- **Enel**: extra-fluffy lynx-point Himalayan with a cream coat, smoky grey sides, a grey face, ears and legs, and blue eyes
 
-![sprites](snow_sheet.png) ![sprites](mocha_sheet.png)
+![sprites](eva_sheet.png) ![sprites](enel_sheet.png)
 
-They walk and run along the top of the Dock, jump, sit, nap (Mocha naps more), stretch after waking up, play with their paws, chase your mouse cursor, and visit each other to play or nap together. They float above your windows, have no visible window, and don't get in the way of your work.
+They walk and run along the top of the Dock, jump, sit, nap (Enel naps more), stretch after waking up, play with their paws, chase your mouse cursor, and visit each other to play or nap together. They float above your windows, have no visible window, and don't get in the way of your work.
 
 - **Click a cat**: a heart pops up and it hops or plays. Click a sleeping cat to wake it up.
 - **Drag a cat**: pick it up, move it, and throw it. It lands on its feet.

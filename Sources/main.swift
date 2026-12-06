@@ -7,7 +7,7 @@ import AppKit
 // ---------- Settings you can change ----------
 
 /// Names shown in the menu bar menu. Change these to your cats' real names.
-let CAT_NAMES: [String: String] = ["snow": "Snow", "mocha": "Mocha"]
+let CAT_NAMES: [String: String] = ["eva": "Eva", "enel": "Enel"]
 
 /// How big the cats are (each sprite pixel becomes this many screen points).
 let SCALE: CGFloat = 3
@@ -363,11 +363,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let vf = NSScreen.screens.first!.visibleFrame
-        let snow = Cat(key: "snow", startX: vf.minX + vf.width * 0.3, speed: 1.0, sleepy: 0)
-        let mocha = Cat(key: "mocha", startX: vf.minX + vf.width * 0.6, speed: 0.75, sleepy: 10) // Persians love naps
-        snow.friend = mocha
-        mocha.friend = snow
-        cats = [snow, mocha]
+        let eva = Cat(key: "eva", startX: vf.minX + vf.width * 0.3, speed: 1.0, sleepy: 0)
+        let enel = Cat(key: "enel", startX: vf.minX + vf.width * 0.6, speed: 0.75, sleepy: 10) // Persians love naps
+        eva.friend = enel
+        enel.friend = eva
+        cats = [eva, enel]
 
         let t = Timer(timeInterval: 1.0 / 30.0, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         RunLoop.main.add(t, forMode: .common)
@@ -380,7 +380,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Nap time", action: #selector(napTime), keyEquivalent: "")
         menu.addItem(withTitle: "Hide / show cats", action: #selector(toggleHidden), keyEquivalent: "")
         menu.addItem(.separator())
-        let names = ["snow", "mocha"].compactMap { CAT_NAMES[$0] }.joined(separator: " & ")
+        let names = ["eva", "enel"].compactMap { CAT_NAMES[$0] }.joined(separator: " & ")
         let about = NSMenuItem(title: names, action: nil, keyEquivalent: "")
         about.isEnabled = false
         menu.addItem(about)
