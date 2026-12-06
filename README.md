@@ -11,18 +11,19 @@ They walk and run along the top of the Dock, jump, sit, nap (Enel naps more), st
 
 - **Click a cat**: a heart pops up and it hops or plays. Click a sleeping cat to wake it up.
 - **Drag a cat**: pick it up, move it, and throw it. It lands on its feet.
-- **🐾 in the menu bar**: call the cats to the mouse, nap time, hide/show, quit.
+- **🐾 in the menu bar**: call the cats to the mouse, nap time, hide/show, start at login on/off, quit.
 
 ## Build and run
 
 Needs macOS 12 or newer and Apple's Command Line Tools (`xcode-select --install`), or Xcode.
 
 ```bash
-./build.sh
-open CatPet.app
+./build.sh install
 ```
 
-To have the cats start whenever you log in, add `CatPet.app` in System Settings → General → Login Items.
+This builds the app, copies it to `/Applications` and starts it. On first run it turns on **Start when I log in** (macOS 13+), so Eva and Enel are always on your desktop, even after a restart. You can switch that off from the 🐾 menu. Their window floats on every desktop Space and over full-screen apps.
+
+To only build and try it without installing: `./build.sh` then `open CatPet.app`.
 
 ## Changing the cats
 

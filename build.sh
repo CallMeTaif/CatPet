@@ -23,4 +23,14 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 swiftc -O -parse-as-library -framework AppKit -o "$APP/Contents/MacOS/CatPet" Sources/main.swift
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
-echo "Built $APP. Start it with: open $APP"
+if [ "${1:-}" = "install" ]; then
+  # Put the app in /Applications and start it. It turns on "start at login" by itself,
+  # so the cats come back every time you log in.
+  pkill -x CatPet 2>/dev/null || true
+  rm -rf "/Applications/$APP"
+  cp -R "$APP" /Applications/
+  open "/Applications/$APP"
+  echo "Installed to /Applications and started. The cats will start every time you log in."
+else
+  echo "Built $APP. Start it with: open $APP   (or run ./build.sh install to keep it running always)"
+fi

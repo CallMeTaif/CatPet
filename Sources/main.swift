@@ -3,6 +3,7 @@
 // visit each other, and react when you click or pick them up.
 
 import AppKit
+import ServiceManagement
 
 // ---------- Settings you can change ----------
 
@@ -379,6 +380,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Call the cats to the mouse", action: #selector(callCats), keyEquivalent: "")
         menu.addItem(withTitle: "Nap time", action: #selector(napTime), keyEquivalent: "")
         menu.addItem(withTitle: "Hide / show cats", action: #selector(toggleHidden), keyEquivalent: "")
+        let login = NSMenuItem(title: "Start when I log in", action: #selector(toggleLogin), keyEquivalent: "")
+        loginItem = login
+        menu.addItem(login)
         menu.addItem(.separator())
         let names = ["eva", "enel"].compactMap { CAT_NAMES[$0] }.joined(separator: " & ")
         let about = NSMenuItem(title: names, action: nil, keyEquivalent: "")
@@ -389,6 +393,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for i in menu.items { i.target = self }
         item.menu = menu
         statusItem = item
+
+        // So the cats are always there: turn on "start at login" the first time the app runs.
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: "didSetUpLogin") {
+            defaults.set(true, forKey: "didSetUpLogin")
+            setLogin(true)
+        }
+        refreshLoginItem()
     }
 
     @objc func tick() {
@@ -408,6 +420,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func toggleHidden() {
         hidden.toggle()
         for c in cats { hidden ? c.window.orderOut(nil) : c.window.orderFrontRegardless() }
+    }
+
+    var loginItem: NSMenuItem?
+
+    func loginEnabled() -> Bool {
+        if #available(macOS 13.0, *) { return SMAppService.mainApp.status == .enabled }
+        return false
+    }
+
+    func setLogin(_ on: Bool) {
+        guard #available(macOS 13.0, *) else { return }
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            NSLog("CatPet: could not change login item: \(error)")
+        }
+    }
+
+    func refreshLoginItem() {
+        loginItem?.state = loginEnabled() ? .on : .off
+    }
+
+    @objc func toggleLogin() {
+        setLogin(!loginEnabled())
+        refreshLoginItem()
     }
 
     @objc func quit() { NSApp.terminate(nil) }
