@@ -2,8 +2,8 @@
 
 Two little pixel-art cats that live on the bottom of your Mac's screen, drawn after my two real cats:
 
-- **Snow**: fluffy white long-hair with a grey tabby patch on the head and back, a peach forehead and green eyes
-- **Mocha**: sleepy, extra-fluffy Persian with a smoky grey-taupe coat, flat face and darker paws
+- **Snow**: fluffy white long-hair with a grey tabby patch on the head and back, peach patches and hazel eyes
+- **Mocha**: extra-fluffy lynx-point Himalayan with a cream coat, smoky grey sides, a grey face, ears and legs, and blue eyes
 
 ![sprites](snow_sheet.png) ![sprites](mocha_sheet.png)
 

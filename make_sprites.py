@@ -6,12 +6,12 @@ W, H = 40, 30
 CATS = {
  "snow": dict(  # white long-hair, grey tabby patch on head/back, peach forehead, green eyes
     base=(250,249,246), shade=(226,224,222), patch=(168,166,170), stripe=(104,102,110),
-    orange=(232,196,160), eye=(150,180,110), nose=(236,160,170), outline=(70,66,72),
+    orange=(232,196,160), eye=(176,168,96), nose=(236,160,170), outline=(70,66,72),
     ear_in=(240,180,188), mask=None, points=None, flat=False, sleepy=False),
- "mocha": dict(  # Himalayan/Persian: smoky grey-taupe, darker face & paws, flat face, sleepy eyes
-    base=(176,166,156), shade=(146,136,128), patch=(128,118,112), stripe=None,
-    orange=(212,202,190), eye=(196,150,74), nose=(96,78,74), outline=(54,48,46),
-    ear_in=(110,96,92), mask=(124,112,104), points=(98,88,84), flat=True, sleepy=True),
+ "mocha": dict(  # lynx-point Himalayan: cream body, smoky grey sides, grey face mask/ears/legs, blue eyes
+    base=(232,224,212), shade=(198,190,184), patch=(166,158,156), stripe=None,
+    orange=(246,242,234), eye=(118,152,206), nose=(110,92,92), outline=(58,52,52),
+    ear_in=(150,132,128), mask=(164,154,154), points=(124,112,108), flat=True, sleepy=True),
 }
 
 def ellipse(px, cx, cy, rx, ry, tag):
@@ -58,7 +58,7 @@ def render(cat, P):
     hx,hy = P["head"]
     ellipse(px, hx, hy, 7.2, 6.2, "head")
     ellipse(px, hx, hy+2.8, 7.8, 3.6, "ruff")              # cheek fluff
-    eh = 8.2 if c["flat"] else 9
+    eh = 8.2 if c["flat"] else 10
     ew = 0 if c["flat"] else 0.5
     tri(px, (hx-6.5,hy-2), (hx-5+ew,hy-eh), (hx-1.5,hy-4.8), "ear")
     tri(px, (hx+1.5,hy-4.8), (hx+5-ew,hy-eh), (hx+6.5,hy-2), "ear")
@@ -80,6 +80,7 @@ def render(cat, P):
                 return c["base"] if n%5 else c["shade"]
             if tag=="body":
                 cx,cy,rx,ry=P["body"]; bx,by=(x+.5-cx)/rx,(y+.5-cy)/ry
+                if by<-0.25 and 0.2<=bx<0.6: return c["orange"]
                 if by<-0.3 and -0.8<bx<0.2:
                     return c["stripe"] if (int(x)%3==0 and by<-0.6) else c["patch"]
                 if by>0.55: return c["shade"]
@@ -96,12 +97,12 @@ def render(cat, P):
         if tag=="chest": return c["orange"] if n%4 else c["base"]
         if tag=="body":
             cx,cy,rx,ry=P["body"]; by=(y+.5-cy)/ry
-            if by<-0.2: return c["shade"] if n%3 else c["patch"]
-            return c["base"] if n%4 else c["shade"]
+            if by<-0.35: return c["patch"] if n%3 else c["shade"]
+            if by<0.1: return c["shade"] if n%3 else c["base"]
+            return c["base"] if n%4 else c["orange"]
         if tag in ("leg","legfar"):
-            lb = 3 if tag=="leg" else 2
-            return c["points"] if y>=G-lb else (c["shade"] if tag=="legfar" else c["base"])
-        if tag=="tail": return c["shade"] if n%3 else c["patch"]
+            return c["points"] if (tag=="legfar" or y>=G-4) else c["patch"]
+        if tag=="tail": return c["patch"] if n%3 else c["shade"]
         return c["base"]
     for (x,y),tag in px.items():
         img.putpixel((x,y), col(x,y,tag)+(255,))
@@ -112,8 +113,8 @@ def render(cat, P):
         if blink:
             img.putpixel((exx,eyy+1), c["outline"]+(255,)); img.putpixel((exx+1,eyy+1), c["outline"]+(255,))
         elif c["sleepy"]:   # heavy-lidded Persian eyes
-            img.putpixel((exx,eyy), c["outline"]+(255,)); img.putpixel((exx+1,eyy), c["outline"]+(255,))
-            img.putpixel((exx,eyy+1), c["eye"]+(255,)); img.putpixel((exx+1,eyy+1), (40,30,25,255))
+            img.putpixel((exx,eyy), c["points"]+(255,)); img.putpixel((exx+1,eyy), c["points"]+(255,))
+            img.putpixel((exx,eyy+1), c["eye"]+(255,)); img.putpixel((exx+1,eyy+1), c["eye"]+(255,))
         else:               # big round green eyes
             img.putpixel((exx,eyy), c["eye"]+(255,)); img.putpixel((exx+1,eyy), c["eye"]+(255,))
             img.putpixel((exx,eyy+1), c["eye"]+(255,)); img.putpixel((exx+1,eyy+1), (30,30,30,255))
