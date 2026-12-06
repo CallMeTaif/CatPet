@@ -4,14 +4,14 @@ from PIL import Image
 W, H = 40, 30
 
 CATS = {
- "snow": dict(  # white long-hair with grey tabby patches, green eyes
-    base=(246,244,240), shade=(222,218,212), patch=(150,150,155), stripe=(80,80,88),
-    orange=(214,160,110), eye=(120,170,90), nose=(232,150,160), outline=(60,58,62),
-    ear_in=(238,170,175), mask=None, points=None, flat=False),
- "mocha": dict(  # Himalayan / Persian: cream-grey body, dark points, flat face
-    base=(196,188,178), shade=(160,150,140), patch=(138,128,120), stripe=None,
-    orange=None, eye=(200,150,70), nose=(110,84,80), outline=(50,44,42),
-    ear_in=(150,120,115), mask=(120,104,96), points=(104,92,86), flat=True),
+ "snow": dict(  # white long-hair, grey tabby patch on head/back, peach forehead, green eyes
+    base=(250,249,246), shade=(226,224,222), patch=(168,166,170), stripe=(104,102,110),
+    orange=(232,196,160), eye=(150,180,110), nose=(236,160,170), outline=(70,66,72),
+    ear_in=(240,180,188), mask=None, points=None, flat=False, sleepy=False),
+ "mocha": dict(  # Himalayan/Persian: smoky grey-taupe, darker face & paws, flat face, sleepy eyes
+    base=(176,166,156), shade=(146,136,128), patch=(128,118,112), stripe=None,
+    orange=(212,202,190), eye=(196,150,74), nose=(96,78,74), outline=(54,48,46),
+    ear_in=(110,96,92), mask=(124,112,104), points=(98,88,84), flat=True, sleepy=True),
 }
 
 def ellipse(px, cx, cy, rx, ry, tag):
@@ -39,91 +39,102 @@ def tail(px, pts, r, tag):
         for t in range(9):
             u=t/8; ellipse(px, x0+(x1-x0)*u, y0+(y1-y0)*u, r, r, tag)
 
+def h(x,y,k=1):
+    v = (x*374761393 + y*668265263 + k*1442695041) & 0xffffffff
+    v = ((v ^ (v >> 13)) * 1274126177) & 0xffffffff
+    return v ^ (v >> 16)
+
 def render(cat, P):
     """P: pose dict. returns RGBA image W x H, cat faces right."""
     c = CATS[cat]
     px = {}
-    # tail (behind)
-    tail(px, P["tail"], 2.1, "tail")
-    # legs (far side first, darker)
+    tail(px, P["tail"], 2.6, "tail")                        # big fluffy tail
     for i,(lx,ly,lh) in enumerate(P["legs"]):
         rect(px, lx, ly, lx+3, ly+lh, "legfar" if i%2 else "leg")
-    # body
     if P.get("body"):
-        cx,cy,rx,ry = P["body"]; ellipse(px, cx,cy,rx,ry,"body")
-    # head
-    hx,hy = P["head"]; hr = 6.2
-    ellipse(px, hx, hy, hr, hr*0.9, "head")
-    # ears
-    eh = 6.5 if c["flat"] else 8.5
-    tri(px, (hx-5.5,hy-2), (hx-4.5,hy-eh), (hx-1,hy-4.5), "ear")
-    tri(px, (hx+1,hy-4.5), (hx+4.5,hy-eh), (hx+5.5,hy-2), "ear")
+        cx,cy,rx,ry = P["body"]
+        ellipse(px, cx,cy,rx,ry+0.8,"body")                # chubbier
+        ellipse(px, cx+rx*0.6, cy+0.5, 4.5, ry+0.5, "chest")  # fluffy chest ruff
+    hx,hy = P["head"]
+    ellipse(px, hx, hy, 7.2, 6.2, "head")
+    ellipse(px, hx, hy+2.8, 7.8, 3.6, "ruff")              # cheek fluff
+    eh = 8.2 if c["flat"] else 9
+    ew = 0 if c["flat"] else 0.5
+    tri(px, (hx-6.5,hy-2), (hx-5+ew,hy-eh), (hx-1.5,hy-4.8), "ear")
+    tri(px, (hx+1.5,hy-4.8), (hx+5-ew,hy-eh), (hx+6.5,hy-2), "ear")
     img = Image.new("RGBA",(W,H),(0,0,0,0))
     def col(x,y,tag):
-        base=c["base"]
-        if tag in ("leg","legfar","tail") and c["points"]: base=c["points"]
-        if tag=="ear":
-            # inner ear
-            if c["points"]: base=c["points"]
-            if abs(x+.5-(hx-3.4))<1 and y>hy-6.5 or abs(x+.5-(hx+3.4))<1 and y>hy-6.5: return c["ear_in"]
-            if not c["points"] and c["patch"]: base=c["patch"]
-            return base
-        if tag=="head":
-            dx,dy=x+.5-hx,y+.5-hy
-            if c["mask"] and dx*dx/16+(dy-1)**2/12<1: return c["mask"]
-            if cat=="snow":
-                if dy<-1.5 and dx>-4.5:
-                    # tabby cap with stripes
-                    if int(dx+20)%2==0 and dy<-2.5: return c["stripe"]
-                    if dx>2.5 and dy<-3.5: return c["orange"]
-                    return c["patch"]
-            if c["mask"] is None and dy>2.5: return c["shade"]
-            return base
+        n = h(x,y)
+        dx,dy=x+.5-hx,y+.5-hy
+        if cat=="snow":
+            if tag=="ear":
+                inner = abs(abs(dx)-3.6)<1.1 and dy>-eh+2.5
+                if inner: return c["ear_in"]
+                return c["patch"] if dx<0 else c["shade"]
+            if tag in ("head","ruff"):
+                # grey tabby patch over the back/top of the head, peach blush on the forehead
+                if tag=="head" and dy<-1.6 and dx<1.5:
+                    return c["stripe"] if (int(dx+20)%2==0 and dy<-2.6) else c["patch"]
+                if tag=="head" and dy<-3 and dx>=1.5: return c["orange"]
+                if tag=="head" and dx<-4 and dy<1: return c["patch"]
+                return c["base"] if n%5 else c["shade"]
+            if tag=="body":
+                cx,cy,rx,ry=P["body"]; bx,by=(x+.5-cx)/rx,(y+.5-cy)/ry
+                if by<-0.3 and -0.8<bx<0.2:
+                    return c["stripe"] if (int(x)%3==0 and by<-0.6) else c["patch"]
+                if by>0.55: return c["shade"]
+                return c["base"] if n%6 else c["shade"]
+            if tag=="tail": return c["stripe"] if (x+y)%4==0 else c["patch"]
+            if tag=="legfar": return c["shade"]
+            return c["base"]
+        # mocha
+        if tag=="ear": return c["ear_in"] if (abs(abs(dx)-3.6)<0.8 and dy>-eh+2) else c["points"]
+        if tag in ("head","ruff"):
+            if c["mask"] and (dx*dx/9+(dy-1.4)**2/5<1) and h(x,y,5)%5: return c["mask"]   # darker face
+            if tag=="ruff" and abs(dx)>3: return c["orange"] if n%3 else c["base"]
+            return c["base"] if n%4 else c["shade"]
+        if tag=="chest": return c["orange"] if n%4 else c["base"]
         if tag=="body":
-            cx,cy,rx,ry=P["body"]; dx,dy=(x+.5-cx)/rx,(y+.5-cy)/ry
-            if cat=="snow":
-                if dy<-0.15 and -0.75<dx<0.55:
-                    if int(x)%3==0 and dy<-0.4: return c["stripe"]
-                    return c["patch"]
-            else:
-                if dy<-0.3: return c["shade"]
-                if ((x*73856093)^(y*19349663))%7==0: return c["patch"]
-            if dy>0.55: return c["shade"]
-            return base
-        if tag=="legfar": return tuple(int(v*0.85) for v in base)
-        if tag=="tail":
-            if cat=="snow": return c["patch"] if (x+y)%3 else c["stripe"]
-            return base
-        if tag=="leg" and cat=="snow" and P.get("paw"): return base
-        return base
+            cx,cy,rx,ry=P["body"]; by=(y+.5-cy)/ry
+            if by<-0.2: return c["shade"] if n%3 else c["patch"]
+            return c["base"] if n%4 else c["shade"]
+        if tag in ("leg","legfar"):
+            lb = 3 if tag=="leg" else 2
+            return c["points"] if y>=G-lb else (c["shade"] if tag=="legfar" else c["base"])
+        if tag=="tail": return c["shade"] if n%3 else c["patch"]
+        return c["base"]
     for (x,y),tag in px.items():
         img.putpixel((x,y), col(x,y,tag)+(255,))
-    # face details
-    ex = 1 if P.get("facing_front") else 2
+    # face
     blink = P.get("blink")
-    for sx in (-2.6, 2.0):
-        exx=int(hx+sx); eyy=int(hy-0.2)
+    for sx in (-3.2, 2.2):
+        exx=int(hx+sx); eyy=int(hy-0.4)
         if blink:
             img.putpixel((exx,eyy+1), c["outline"]+(255,)); img.putpixel((exx+1,eyy+1), c["outline"]+(255,))
-        else:
-            img.putpixel((exx,eyy), c["eye"]+(255,)); img.putpixel((exx+1,eyy), (30,30,30,255))
-            img.putpixel((exx,eyy+1), (30,30,30,255)); img.putpixel((exx+1,eyy+1), c["eye"]+(255,))
-    nx,ny=int(hx),int(hy+2)
+        elif c["sleepy"]:   # heavy-lidded Persian eyes
+            img.putpixel((exx,eyy), c["outline"]+(255,)); img.putpixel((exx+1,eyy), c["outline"]+(255,))
+            img.putpixel((exx,eyy+1), c["eye"]+(255,)); img.putpixel((exx+1,eyy+1), (40,30,25,255))
+        else:               # big round green eyes
+            img.putpixel((exx,eyy), c["eye"]+(255,)); img.putpixel((exx+1,eyy), c["eye"]+(255,))
+            img.putpixel((exx,eyy+1), c["eye"]+(255,)); img.putpixel((exx+1,eyy+1), (30,30,30,255))
+            img.putpixel((exx,eyy-1), c["outline"]+(255,)); img.putpixel((exx+1,eyy-1), c["outline"]+(255,))
+    nx,ny=int(hx),int(hy+(1.6 if c["flat"] else 2.2))
     img.putpixel((nx,ny), c["nose"]+(255,))
     if not c["flat"]:
         img.putpixel((nx-1,ny+1), c["outline"]+(255,)); img.putpixel((nx+1,ny+1), c["outline"]+(255,))
-    # fluffy fringe: long-haired cats get tufts around body, head and tail
+    else:
+        img.putpixel((nx,ny+1), c["outline"]+(255,))
+    # fluffy fringe: tufts around body, head, ruff and tail
     a0 = img.load(); add = []
     for y in range(H-1):
         for x in range(W):
             if a0[x,y][3]: continue
-            for dx,dy in ((1,0),(-1,0),(0,-1),(0,1)):
+            for dx,dy in ((1,0),(-1,0),(0,-1),(0,1),(1,1),(-1,1)):
                 X,Y=x+dx,y+dy
-                if 0<=X<W and 0<=Y<H and a0[X,Y][3] and px.get((X,Y)) in ("body","tail","head") \
-                   and ((x*92821)^(y*68917))%3==0 and y < G-1:
+                if 0<=X<W and 0<=Y<H and a0[X,Y][3] and px.get((X,Y)) in ("body","tail","ruff","chest") \
+                   and h(x,y,2)%2==0 and y < G-1:
                     add.append((x,y,a0[X,Y])); break
     for x,y,v in add: a0[x,y]=v
-    # outline
     out = img.copy(); a = img.load(); o = out.load()
     for y in range(H):
         for x in range(W):
@@ -132,24 +143,21 @@ def render(cat, P):
                     X,Y=x+dx,y+dy
                     if 0<=X<W and 0<=Y<H and a[X,Y][3]:
                         o[x,y]=c["outline"]+(255,); break
-    # Zzz for sleeping
     if P.get("z"):
         zx,zy=P["z"]
-        Z=[(0,0),(1,0),(2,0),(1,1),(0,2),(1,2),(2,2)]
+        Z=[(0,0),(1,0),(2,0),(3,0),(2,1),(1,2),(0,3),(1,3),(2,3),(3,3)]
         for dx,dy in Z: o[zx+dx,zy+dy]=(255,255,255,255)
-        for dx,dy in Z:
-            if zx+4+dx<W: o[zx+4+dx-1,zy-3+dy+0]=(230,230,255,255)
     return out
 
 G = 27  # ground line (feet bottom)
 def legs_stand(bx, phase=0, amp=0):
     s=[math.sin(phase), math.sin(phase+math.pi), math.sin(phase+math.pi), math.sin(phase)]
     xs=[bx-8, bx-6, bx+5, bx+7]
-    return [(xs[i]+s[i]*amp, G-6+(1 if abs(s[i])>0.7 and amp else 0)*0, 6) for i in range(4)]
+    return [(xs[i]+s[i]*amp, G-5, 5) for i in range(4)]
 
 def pose_walk(f, n=4, amp=1.5):
     ph=2*math.pi*f/n; bob=0 if f%2==0 else -0.5
-    return dict(body=(19,G-8+bob,11,5.5), head=(29,G-13+bob), legs=legs_stand(19,ph,amp),
+    return dict(body=(18,G-8+bob,11,5.5), head=(29,G-14+bob), legs=legs_stand(19,ph,amp),
                 tail=[(9,G-9),(5,G-12),(4,G-17+math.sin(ph))])
 def pose_run(f):
     ext=[(-2,2),(2,-2),(0,0),(-1,1)][f%4]
